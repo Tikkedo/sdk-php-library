@@ -11,6 +11,7 @@ use Tikkedo\Exception\ConnectionException;
 use Tikkedo\Exception\TikkedoException;
 use Tikkedo\Resource\Despatches;
 use Tikkedo\Resource\Documents;
+use Tikkedo\Resource\Lookups;
 use Tikkedo\Resource\Series;
 use Tikkedo\Resource\Status;
 use Tikkedo\Resource\WebhookEndpoints;
@@ -39,6 +40,8 @@ final class TikkedoClient
     public readonly Series $series;
     public readonly WebhookEndpoints $webhookEndpoints;
     public readonly Status $status;
+    /** Consultas: padrón RUC, tipo de cambio y ubigeos. */
+    public readonly Lookups $lookups;
 
     private readonly ?string $apiKey;
     private readonly string $baseUrl;
@@ -87,6 +90,7 @@ final class TikkedoClient
         $this->series = new Series($this);
         $this->webhookEndpoints = new WebhookEndpoints($this);
         $this->status = new Status($this);
+        $this->lookups = new Lookups($this);
     }
 
     /**
@@ -104,14 +108,15 @@ final class TikkedoClient
      * @param array<string, mixed> $query
      * @param array<string, mixed>|null $body
      * @param array<string, string> $headers
+     * @param bool $readOnly la petición no cambia nada en la API aunque sea POST (consultas): se puede reintentar
      *
      * @return array<string, mixed>
      *
      * @throws TikkedoException
      */
-    public function request(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): array
+    public function request(string $method, string $path, array $query = [], ?array $body = null, array $headers = [], bool $readOnly = false): array
     {
-        $response = $this->send($method, $path, $query, $body, $headers + ['Accept' => 'application/json']);
+        $response = $this->send($method, $path, $query, $body, $headers + ['Accept' => 'application/json'], $readOnly);
         if ($response->body === '') {
             return [];
         }
@@ -133,7 +138,7 @@ final class TikkedoClient
      */
     public function requestFile(string $path, array $query = []): string
     {
-        return $this->send('GET', $path, $query, null, [])->body;
+        return $this->send('GET', $path, $query, null, [], false)->body;
     }
 
     /**
@@ -142,7 +147,7 @@ final class TikkedoClient
      * @param array<string, mixed>|null $body
      * @param array<string, string> $headers
      */
-    private function send(string $method, string $path, array $query, ?array $body, array $headers): Response
+    private function send(string $method, string $path, array $query, ?array $body, array $headers, bool $readOnly): Response
     {
         if ($this->apiKey === null && str_starts_with($path, '/v1/')) {
             throw new AuthenticationException('Falta la llave de API: pasa api_key al crear TikkedoClient.');
@@ -166,8 +171,8 @@ final class TikkedoClient
             $headers['Content-Type'] = 'application/json';
         }
 
-        // Solo se reintenta lo que no puede duplicar nada: GET/DELETE o peticiones con Idempotency-Key.
-        $safeToRetry = in_array($method, ['GET', 'DELETE'], true) || isset($headers['Idempotency-Key']);
+        // Solo se reintenta lo que no puede duplicar nada: GET/DELETE, consultas de solo lectura o peticiones con Idempotency-Key.
+        $safeToRetry = $readOnly || in_array($method, ['GET', 'DELETE'], true) || isset($headers['Idempotency-Key']);
 
         for ($attempt = 0; ; $attempt++) {
             try {

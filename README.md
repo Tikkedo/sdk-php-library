@@ -138,6 +138,10 @@ $guia = $tikkedo->despatches->create([
 | `webhookEndpoints->all()` | `GET /v1/webhook-endpoints` |
 | `webhookEndpoints->disable(string $id)` | `DELETE /v1/webhook-endpoints/{id}` |
 | `status->summary()` | `GET /status/v1/summary` (no requiere llave) |
+| `lookups->ruc(string $ruc)` | `POST /v1/lookups/ruc` |
+| `lookups->exchangeRate(?string $date = null)` | `GET /v1/exchange-rate` |
+| `lookups->ubigeos(string $q, ?int $limit = null)` | `GET /v1/lookups/ubigeos` |
+| `lookups->ubigeo(string $code)` | `GET /v1/lookups/ubigeos/{code}` |
 
 Opciones de `create()`:
 
@@ -158,6 +162,23 @@ file_put_contents('R-F001-128.zip', $tikkedo->documents->cdr($factura['id']));
 $documento = $tikkedo->documents->void($factura['id'], ['reason' => 'Error en el RUC del cliente']);
 // $documento['void']['status'] === 'requested'; el resultado llega con document.voided o document.void_rejected.
 ```
+
+### Consultas: RUC, tipo de cambio y ubigeos
+
+Datos públicos, con llave `tk_test_` o `tk_live_`. Son de solo lectura y el cliente los reintenta.
+
+```php
+$ruc = $tikkedo->lookups->ruc('20100047218');
+echo $ruc['name'], PHP_EOL; // BANCO DE CREDITO DEL PERU
+
+$tc = $tikkedo->lookups->exchangeRate('2026-11-27'); // sin fecha: hoy en Lima
+echo $tc['buy'], ' ', $tc['sell'], PHP_EOL;          // texto con 3 decimales: 3.470 3.484
+
+$distritos = $tikkedo->lookups->ubigeos('lince', 5);
+$lince = $tikkedo->lookups->ubigeo('150116');
+```
+
+Si no existe, `NotFoundException` con `getErrorCode()` `RUC_NOT_FOUND`, `EXCHANGE_RATE_NOT_FOUND` o `UBIGEO_NOT_FOUND`. Si el servicio de consultas no responde, `ApiException` con `LOOKUP_UNAVAILABLE`: reintenta en unos segundos.
 
 ### Última respuesta HTTP
 

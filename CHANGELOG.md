@@ -13,4 +13,5 @@ Todos los cambios relevantes de este paquete se documentan aquí. El formato sig
 - Paginación por cursor con `Collection::autoPagingIterator()`.
 - Excepciones tipadas por estado HTTP.
 - `Webhook::constructEvent()` y `Webhook::verifySignature()` para verificar la firma `X-Tikkedo-Signature`.
+- Consultas (`lookups`): `ruc()`, `exchangeRate()`, `ubigeos()` y `ubigeo()`. `RUC_NOT_FOUND`, `EXCHANGE_RATE_NOT_FOUND` y `UBIGEO_NOT_FOUND` llegan como `NotFoundException` y `LOOKUP_UNAVAILABLE` como `ApiException`; se reintentan aunque la consulta de RUC sea POST (parámetro `readOnly` de `request()`).
 - `customer.email` (opcional) en `documents->create()`: cuando SUNAT acepta el comprobante, Tikkedo le envía al cliente el PDF y el XML firmado.
