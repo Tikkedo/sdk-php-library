@@ -40,6 +40,19 @@ final class ResourcesTest extends TestCase
         self::assertArrayNotHasKey('Prefer', $req['headers']);
     }
 
+    public function testCreateSendsCustomerEmail(): void
+    {
+        $this->transport->push(201, self::doc());
+        $this->tikkedo->documents->create([
+            'documentType' => '01',
+            'customer' => ['documentType' => '6', 'documentNumber' => '20123456789', 'name' => 'Comercial Andina SAC', 'email' => 'compras@andina.pe'],
+        ]);
+
+        $body = json_decode((string) $this->transport->last()['body'], true);
+        self::assertIsArray($body);
+        self::assertSame('compras@andina.pe', $body['customer']['email']);
+    }
+
     public function testCreateRejectsUnknownOptions(): void
     {
         $this->expectException(\InvalidArgumentException::class);

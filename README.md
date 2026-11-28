@@ -33,6 +33,7 @@ $factura = $tikkedo->documents->create([
         'documentType' => '6',
         'documentNumber' => '20123456789',
         'name' => 'Comercial Andina SAC',
+        'email' => 'compras@andina.pe', // opcional: recibe el PDF y el XML cuando SUNAT acepta
     ],
     'items' => [
         ['description' => 'Servicio de soporte', 'quantity' => 1, 'unitPrice' => 118.00, 'taxCode' => '10'],

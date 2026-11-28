@@ -13,3 +13,4 @@ Todos los cambios relevantes de este paquete se documentan aquí. El formato sig
 - Paginación por cursor con `Collection::autoPagingIterator()`.
 - Excepciones tipadas por estado HTTP.
 - `Webhook::constructEvent()` y `Webhook::verifySignature()` para verificar la firma `X-Tikkedo-Signature`.
+- `customer.email` (opcional) en `documents->create()`: cuando SUNAT acepta el comprobante, Tikkedo le envía al cliente el PDF y el XML firmado.
