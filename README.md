@@ -199,8 +199,8 @@ Ver [Comprobante de retención](https://docs.tikkedo.com/emitir/comprobante-de-r
 | `documents->void(string $id, ['reason' => '…'])` | `POST /v1/documents/{id}/void` |
 | `documents->xml(string $id)` / `cdr($id)` / `pdf($id, ['format' => 'ticket'])` | `GET /v1/documents/{id}/xml\|cdr\|pdf` |
 | `despatches->create()` / `retrieve()` / `all()` / `xml()` / `cdr()` / `pdf()` | `/v1/despatches…` |
-| `retentions->create()` / `retrieve()` / `all()` / `void()` / `xml()` / `cdr()` / `pdf()` | `/v1/retentions…` |
-| `perceptions->create()` / `retrieve()` / `all()` / `void()` / `xml()` / `cdr()` / `pdf()` | `/v1/perceptions…` |
+| `retentions->create()` / `retrieve()` / `all()` / `void()` / `cancelVoid()` / `xml()` / `cdr()` / `pdf()` | `/v1/retentions…` |
+| `perceptions->create()` / `retrieve()` / `all()` / `void()` / `cancelVoid()` / `xml()` / `cdr()` / `pdf()` | `/v1/perceptions…` |
 | `series->all(string $issuerRuc)` | `GET /v1/series` |
 | `series->setLastNumber(['issuerRuc' => …, 'series' => …, 'lastNumber' => …])` | `POST /v1/series` |
 | `webhookEndpoints->create(['url' => …, 'events' => […]])` | `POST /v1/webhook-endpoints` |
@@ -287,7 +287,7 @@ Todos los errores extienden `Tikkedo\Exception\TikkedoException`:
 | `AuthenticationException` | `401 UNAUTHORIZED`, o falta `api_key` al llamar una ruta `/v1`. |
 | `PermissionException` | `403`, por ejemplo `PRODUCTION_NOT_ENABLED`. |
 | `NotFoundException` | `404 NOT_FOUND` o `NOT_AVAILABLE` (archivo aún no disponible). |
-| `ConflictException` | `409`: `IDEMPOTENCY_KEY_REUSED`, `NUMBER_IN_USE`, `VOID_IN_PROGRESS`, `ALREADY_VOIDED`, `NOT_VOIDABLE`. |
+| `ConflictException` | `409`: `IDEMPOTENCY_KEY_REUSED`, `NUMBER_IN_USE`, `VOID_IN_PROGRESS`, `ALREADY_VOIDED`, `NOT_VOIDABLE`, `VOID_ALREADY_SENT`, `NO_PENDING_VOID`. |
 | `RateLimitException` | `429 RATE_LIMITED`. `getRetryAfter()` devuelve los segundos de `Retry-After`. |
 | `ApiException` | `5xx` u otro estado inesperado (`INTERNAL_ERROR`, `PDF_UNAVAILABLE`). |
 | `ConnectionException` | No hubo respuesta: DNS, conexión, TLS o timeout. |
@@ -331,7 +331,7 @@ El SDK reintenta hasta `max_retries` veces (2 por defecto), con espera exponenci
 - `429 RATE_LIMITED`, siempre, esperando lo que indica `Retry-After`.
 - Errores de red y `5xx`, solo en peticiones seguras de repetir: `GET`, `DELETE` y la creación de comprobantes, guías, retenciones y percepciones (que siempre llevan `Idempotency-Key`).
 
-No se reintentan `void()`, `series->setLastNumber()` ni `webhookEndpoints->create()` ante errores de red o `5xx`, porque podrían aplicarse dos veces; ni ningún `4xx` distinto de `429`.
+No se reintentan `void()`, `cancelVoid()`, `series->setLastNumber()` ni `webhookEndpoints->create()` ante errores de red o `5xx`, porque podrían aplicarse dos veces; ni ningún `4xx` distinto de `429`.
 
 ## Webhooks
 

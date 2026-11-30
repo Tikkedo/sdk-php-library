@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tikkedo\Tests;
 
 use Tikkedo\Exception\AuthenticationException;
+use Tikkedo\Exception\TikkedoException;
 use Tikkedo\TikkedoClient;
 
 final class ResourcesTest extends TestCase
@@ -78,6 +79,27 @@ final class ResourcesTest extends TestCase
         $series = ['series' => 'F001', 'lastNumber' => 7, 'documentType' => '01', 'establishmentCode' => null];
         $this->transport->push(200, ['data' => [$series]]);
         self::assertSame([$series], $this->tikkedo->series->all('20000000001'));
+    }
+
+    public function testCancelVoidSendsNoBody(): void
+    {
+        foreach (['retentions' => $this->tikkedo->retentions, 'perceptions' => $this->tikkedo->perceptions] as $path => $resource) {
+            $this->transport->push(200, ['id' => 'r1', 'void' => null]);
+            self::assertNull($resource->cancelVoid('r1')['void']);
+            $req = $this->transport->last();
+            self::assertSame('POST', $req['method']);
+            self::assertSame("https://api.test/v1/{$path}/r1/void/cancel", $req['url']);
+            self::assertEmpty($req['body']);
+            self::assertArrayNotHasKey('Content-Type', $req['headers']);
+        }
+    }
+
+    public function testCancelVoidIsNotRetried(): void
+    {
+        $this->transport->push(500, ['error' => 'INTERNAL_ERROR', 'message' => 'x']);
+        $this->transport->push(200, ['id' => 'r1', 'void' => null]);
+        $this->expectException(TikkedoException::class);
+        $this->tikkedo->retentions->cancelVoid('r1');
     }
 
     public function testCreateRejectsUnknownOptions(): void

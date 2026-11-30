@@ -28,6 +28,8 @@ final class ErrorsTest extends TestCase
         yield 'void in progress' => [409, 'VOID_IN_PROGRESS', ConflictException::class];
         yield 'already voided' => [409, 'ALREADY_VOIDED', ConflictException::class];
         yield 'not voidable' => [409, 'NOT_VOIDABLE', ConflictException::class];
+        yield 'void already sent' => [409, 'VOID_ALREADY_SENT', ConflictException::class];
+        yield 'no pending void' => [409, 'NO_PENDING_VOID', ConflictException::class];
         yield 'void deadline' => [422, 'VOID_DEADLINE_PASSED', ValidationException::class];
         yield 'invalid cursor' => [422, 'INVALID_CURSOR', ValidationException::class];
         yield 'too large' => [413, 'PAYLOAD_TOO_LARGE', ValidationException::class];

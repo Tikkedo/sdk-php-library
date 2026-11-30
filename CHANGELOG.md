@@ -21,3 +21,4 @@ Todos los cambios relevantes de este paquete se documentan aquí. El formato sig
 - `items` (líneas numeradas) en `documents->retrieve()`.
 - `simulate` al emitir y `simulation` en la respuesta (solo sandbox). Con una llave `tk_live_`, `SIMULATION_NOT_ALLOWED` llega como `ValidationException`.
 - `documentType` y `establishmentCode` en las series.
+- `retentions->cancelVoid()` y `perceptions->cancelVoid()`: cancelan una reversión que aún no se envió a SUNAT. `VOID_ALREADY_SENT` y `NO_PENDING_VOID` llegan como `ConflictException`.
