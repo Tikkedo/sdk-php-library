@@ -6,6 +6,12 @@ namespace Tikkedo\Resource;
 
 /**
  * Comprobantes: facturas (01), boletas (03), notas de crédito (07) y de débito (08).
+ *
+ * Además de los datos del comprobante, `create()` acepta:
+ * - `items[].discount`, `discount` (toda la venta) y `consumptionCharge`: `['amount' => …]` o `['percent' => …]`.
+ * - `reference.lines`: `'all'` o una lista de `['line' => 1, 'quantity' => 1]`. La nota de crédito toma las líneas del
+ *   comprobante (las numera `retrieve()` en `items`) y no lleva `items`.
+ * - `simulate`: `'rejected'`, `'outage'` u `'observed'`, solo en sandbox.
  */
 final class Documents extends IssuedResource
 {

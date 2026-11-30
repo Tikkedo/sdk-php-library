@@ -86,6 +86,25 @@ $boleta = $tikkedo->documents->create([
 // Las boletas quedan en "awaiting_summary" hasta el resumen diario.
 ```
 
+## Descuentos y recargo al consumo
+
+```php
+$factura = $tikkedo->documents->create([
+    'documentType' => '01',
+    'series' => 'F001',
+    'customer' => ['documentType' => '6', 'documentNumber' => '20123456789', 'name' => 'Comercial Andina SAC'],
+    'items' => [
+        ['description' => 'Menú ejecutivo', 'quantity' => 3, 'unitPrice' => 118, 'discount' => ['percent' => 10]],
+        ['description' => 'Libro de recetas', 'quantity' => 1, 'unitPrice' => 50, 'taxCode' => '20'],
+    ],
+    'discount' => ['percent' => 5],           // toda la venta
+    'consumptionCharge' => ['percent' => 10], // restaurantes y hoteles
+], ['idempotency_key' => 'pedido-1050']);
+// $factura['totals']: discount 46, charge 30.4, total 380.57
+```
+
+Cada ajuste lleva `amount` o `percent`. El `amount` de un descuento va con IGV si los precios son `unitPrice` y sin IGV si son `unitValue`; el recargo nunca lleva IGV. Ver [Descuentos y recargo](https://docs.tikkedo.com/emitir/descuentos-y-recargo/).
+
 ## Nota de crédito
 
 ```php
@@ -99,6 +118,20 @@ $nota = $tikkedo->documents->create([
         ['description' => 'Servicio de soporte', 'quantity' => 1, 'unitPrice' => 118.00, 'taxCode' => '10'],
     ],
 ], ['idempotency_key' => 'anulacion-pedido-1042']);
+```
+
+Si el comprobante se emitió con Tikkedo, `reference.lines` toma sus líneas, descuentos y recargo, en vez de `items`:
+
+```php
+$detalle = $tikkedo->documents->retrieve($factura['id']); // $detalle['items'][0]['line']
+
+$tikkedo->documents->create([
+    'documentType' => '07',
+    'series' => 'FC01',
+    'reference' => ['documentType' => '01', 'number' => $factura['number'], 'lines' => [['line' => 1, 'quantity' => 1]]], // o 'lines' => 'all'
+    'reasonCode' => '07',
+    'customer' => ['documentType' => '6', 'documentNumber' => '20123456789', 'name' => 'Comercial Andina SAC'],
+], ['idempotency_key' => 'devolucion-pedido-1050']);
 ```
 
 ## Guía de remisión
@@ -250,7 +283,7 @@ Todos los errores extienden `Tikkedo\Exception\TikkedoException`:
 
 | Excepción | Cuándo |
 |---|---|
-| `ValidationException` | `400 INVALID_JSON`, `413`, `415` y `422` (`VALIDATION_ERROR`, `INVALID_IDEMPOTENCY_KEY`, `ISSUER_REQUIRED`, `UNKNOWN_ISSUER`, `INVALID_CURSOR`, `VOID_DEADLINE_PASSED`, `HTTPS_REQUIRED`). |
+| `ValidationException` | `400 INVALID_JSON`, `413`, `415` y `422` (`VALIDATION_ERROR`, `SIMULATION_NOT_ALLOWED`, `INVALID_IDEMPOTENCY_KEY`, `ISSUER_REQUIRED`, `UNKNOWN_ISSUER`, `INVALID_CURSOR`, `VOID_DEADLINE_PASSED`, `HTTPS_REQUIRED`). |
 | `AuthenticationException` | `401 UNAUTHORIZED`, o falta `api_key` al llamar una ruta `/v1`. |
 | `PermissionException` | `403`, por ejemplo `PRODUCTION_NOT_ENABLED`. |
 | `NotFoundException` | `404 NOT_FOUND` o `NOT_AVAILABLE` (archivo aún no disponible). |

@@ -53,6 +53,33 @@ final class ResourcesTest extends TestCase
         self::assertSame('compras@andina.pe', $body['customer']['email']);
     }
 
+    public function testCreateSendsDiscountsChargeLinesAndSimulateAsIs(): void
+    {
+        $factura = [
+            'documentType' => '01',
+            'items' => [['description' => 'Menú', 'quantity' => 3, 'unitPrice' => 118, 'discount' => ['percent' => 10]]],
+            'discount' => ['amount' => '20.00'],
+            'consumptionCharge' => ['percent' => 10],
+            'simulate' => 'observed',
+        ];
+        $nota = ['documentType' => '07', 'reference' => ['documentType' => '01', 'number' => 'F001-1', 'lines' => [['line' => 1, 'quantity' => 1]]]];
+        foreach ([$factura, $nota] as $params) {
+            $this->transport->push(201, self::doc());
+            $this->tikkedo->documents->create($params);
+            self::assertSame($params, json_decode((string) $this->transport->last()['body'], true));
+        }
+    }
+
+    public function testRetrieveReturnsNumberedLinesAndSeriesTheirType(): void
+    {
+        $this->transport->push(200, self::doc() + ['items' => [['line' => 1, 'discount' => '30.00']]]);
+        self::assertSame([['line' => 1, 'discount' => '30.00']], $this->tikkedo->documents->retrieve('d1')['items']);
+
+        $series = ['series' => 'F001', 'lastNumber' => 7, 'documentType' => '01', 'establishmentCode' => null];
+        $this->transport->push(200, ['data' => [$series]]);
+        self::assertSame([$series], $this->tikkedo->series->all('20000000001'));
+    }
+
     public function testCreateRejectsUnknownOptions(): void
     {
         $this->expectException(\InvalidArgumentException::class);

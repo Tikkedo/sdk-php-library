@@ -10,7 +10,7 @@ namespace Tikkedo\Resource;
 final class Series extends AbstractResource
 {
     /**
-     * Series usadas por el RUC en el ambiente de la llave.
+     * Series usadas por el RUC en el ambiente de la llave: `series`, `lastNumber`, `documentType` y `establishmentCode` (null si no se fijaron).
      *
      * @return list<array<string, mixed>>
      */
