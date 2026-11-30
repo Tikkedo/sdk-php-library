@@ -12,8 +12,11 @@ Documentación completa de la API: <https://docs.tikkedo.com>
 
 ## Instalación
 
+Este paquete **todavía no está publicado en Packagist**: si aparece ahí uno con este nombre antes de que esta nota desaparezca, no es nuestro. Mientras tanto, instálalo desde GitHub:
+
 ```bash
-composer require tikkedo/tikkedo-php
+composer config repositories.tikkedo vcs https://github.com/Tikkedo/sdk-php-library
+composer require tikkedo/tikkedo-php:dev-main
 ```
 
 ## Inicio rápido: emitir una factura
