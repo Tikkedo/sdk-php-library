@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Tikkedo\Collection;
 
 /**
- * Operaciones comunes de comprobantes y guías: crear, obtener, listar y descargar archivos.
+ * Operaciones comunes de comprobantes, guías, retenciones y percepciones: crear, obtener, listar y descargar archivos.
  *
  * @internal
  */
@@ -17,7 +17,7 @@ abstract class IssuedResource extends AbstractResource
     protected const PATH = '';
 
     /**
-     * Emite un comprobante o guía.
+     * Emite un comprobante, una guía, una retención o una percepción.
      *
      * Opciones:
      * - `idempotency_key`: identifica la venta en tu sistema (p. ej. `pedido-1042`). Si no la envías, el SDK

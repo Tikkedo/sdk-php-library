@@ -112,6 +112,64 @@ final class ResourcesTest extends TestCase
         self::assertSame('https://api.test/v1/despatches/g1/pdf', $this->transport->last()['url']);
     }
 
+    /**
+     * @dataProvider agentResources
+     *
+     * @param 'retentions'|'perceptions' $name
+     */
+    public function testRetentionsAndPerceptions(string $name): void
+    {
+        $this->transport->push(500, ['error' => 'INTERNAL_ERROR', 'message' => 'x'])
+            ->push(202, ['id' => 'r1'])
+            ->push(200, ['id' => 'r1'])
+            ->push(200, ['object' => 'list', 'data' => [['id' => 'r1']], 'hasMore' => true, 'nextCursor' => 'r1'])
+            ->push(200, ['object' => 'list', 'data' => [['id' => 'r0']], 'hasMore' => false, 'nextCursor' => null])
+            ->push(202, ['id' => 'r1'])
+            ->push(200, '<xml/>')->push(200, 'zip')->push(200, 'pdf')->push(200, 'ticket');
+        $resource = $this->tikkedo->{$name};
+        $base = "https://api.test/v1/{$name}";
+
+        // El reintento del 500 reenvía la misma llave y el mismo cuerpo.
+        $resource->create(['series' => 'R001', 'items' => [['total' => '1180.00']]], ['idempotency_key' => 'pago-77', 'respond_async' => true]);
+        self::assertSame($base, $this->transport->last()['url']);
+        self::assertCount(2, $this->transport->requests);
+        self::assertSame($this->transport->requests[0]['body'], $this->transport->requests[1]['body']);
+        self::assertSame('pago-77', $this->transport->requests[0]['headers']['Idempotency-Key']);
+        self::assertSame('pago-77', $this->transport->last()['headers']['Idempotency-Key']);
+        self::assertSame('respond-async', $this->transport->last()['headers']['Prefer']);
+        self::assertSame('{"series":"R001","items":[{"total":"1180.00"}]}', $this->transport->last()['body']);
+
+        $resource->retrieve('r1');
+        self::assertSame("{$base}/r1", $this->transport->last()['url']);
+
+        $ids = [];
+        foreach ($resource->all(['status' => 'pending'])->autoPagingIterator() as $item) {
+            $ids[] = $item['id'];
+        }
+        self::assertSame(['r1', 'r0'], $ids);
+        self::assertSame("{$base}?startingAfter=r1&status=pending", $this->transport->last()['url']);
+
+        $resource->void('r1', ['reason' => 'Error en el proveedor']);
+        self::assertSame("{$base}/r1/void", $this->transport->last()['url']);
+        self::assertSame('{"reason":"Error en el proveedor"}', $this->transport->last()['body']);
+        self::assertArrayNotHasKey('Idempotency-Key', $this->transport->last()['headers']);
+
+        self::assertSame('<xml/>', $resource->xml('r1'));
+        self::assertSame("{$base}/r1/xml", $this->transport->last()['url']);
+        self::assertSame('zip', $resource->cdr('r1'));
+        self::assertSame("{$base}/r1/cdr", $this->transport->last()['url']);
+        self::assertSame('pdf', $resource->pdf('r1'));
+        self::assertSame("{$base}/r1/pdf", $this->transport->last()['url']);
+        self::assertSame('ticket', $resource->pdf('r1', ['format' => 'ticket']));
+        self::assertSame("{$base}/r1/pdf?format=ticket", $this->transport->last()['url']);
+    }
+
+    /** @return list<array{string}> */
+    public static function agentResources(): array
+    {
+        return [['retentions'], ['perceptions']];
+    }
+
     public function testSeries(): void
     {
         $this->transport->push(200, ['data' => [['series' => 'F001', 'lastNumber' => 128]]])

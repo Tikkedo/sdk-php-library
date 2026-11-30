@@ -12,6 +12,8 @@ use Tikkedo\Exception\TikkedoException;
 use Tikkedo\Resource\Despatches;
 use Tikkedo\Resource\Documents;
 use Tikkedo\Resource\Lookups;
+use Tikkedo\Resource\Perceptions;
+use Tikkedo\Resource\Retentions;
 use Tikkedo\Resource\Series;
 use Tikkedo\Resource\Status;
 use Tikkedo\Resource\WebhookEndpoints;
@@ -37,6 +39,8 @@ final class TikkedoClient
 
     public readonly Documents $documents;
     public readonly Despatches $despatches;
+    public readonly Retentions $retentions;
+    public readonly Perceptions $perceptions;
     public readonly Series $series;
     public readonly WebhookEndpoints $webhookEndpoints;
     public readonly Status $status;
@@ -87,6 +91,8 @@ final class TikkedoClient
 
         $this->documents = new Documents($this);
         $this->despatches = new Despatches($this);
+        $this->retentions = new Retentions($this);
+        $this->perceptions = new Perceptions($this);
         $this->series = new Series($this);
         $this->webhookEndpoints = new WebhookEndpoints($this);
         $this->status = new Status($this);

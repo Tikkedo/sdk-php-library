@@ -1,6 +1,6 @@
 # Tikkedo PHP
 
-SDK oficial de PHP para la [API de Tikkedo](https://docs.tikkedo.com): emisión de facturas, boletas, notas de crédito y débito y guías de remisión electrónicas ante SUNAT (Perú).
+SDK oficial de PHP para la [API de Tikkedo](https://docs.tikkedo.com): emisión de facturas, boletas, notas de crédito y débito, guías de remisión y comprobantes de retención y de percepción electrónicos ante SUNAT (Perú).
 
 - PHP 8.1 o superior, con `ext-curl` y `ext-json`.
 - Sin dependencias obligatorias. Opcionalmente, puede usar su propio cliente PSR-18.
@@ -122,6 +122,37 @@ $guia = $tikkedo->despatches->create([
 // En sandbox la guía no se envía a SUNAT: su estado final es "validated".
 ```
 
+## Comprobantes de retención y de percepción
+
+Los montos retenidos o percibidos no se envían: los calcula la API.
+
+```php
+$retencion = $tikkedo->retentions->create([
+    'series' => 'R001',
+    'supplier' => ['documentType' => '6', 'documentNumber' => '20123456789', 'name' => 'Comercial Andina SAC'],
+    'items' => [[
+        'documentType' => '01', 'number' => 'F001-128', 'issueDate' => '2026-11-27', 'total' => '1180.00',
+        'payment' => ['number' => 1, 'amount' => '1180.00', 'date' => '2026-11-27'],
+    ]],
+], ['idempotency_key' => 'pago-3310']);
+// $retencion['totals']: ['retained' => 35.4, 'paid' => 1144.6]
+
+$percepcion = $tikkedo->perceptions->create([
+    'series' => 'P001',
+    'customer' => ['documentType' => '1', 'documentNumber' => '45678912', 'name' => 'Juan Pérez'],
+    'items' => [[
+        'documentType' => '03', 'number' => 'B001-9', 'issueDate' => '2026-11-27', 'total' => '1180.00',
+        'payment' => ['number' => 1, 'amount' => '1180.00', 'date' => '2026-11-27'],
+    ]],
+], ['idempotency_key' => 'cobro-8120']);
+// $percepcion['totals']: ['perceived' => 23.6, 'collected' => 1203.6]
+
+// Reversión ante SUNAT, cuando el comprobante está aceptado.
+$tikkedo->retentions->void($retencion['id'], ['reason' => 'Error en el proveedor']);
+```
+
+Ver [Comprobante de retención](https://docs.tikkedo.com/emitir/comprobante-de-retencion/) y [Comprobante de percepción](https://docs.tikkedo.com/emitir/comprobante-de-percepcion/).
+
 ## Referencia de métodos
 
 | Método | Endpoint |
@@ -132,6 +163,8 @@ $guia = $tikkedo->despatches->create([
 | `documents->void(string $id, ['reason' => '…'])` | `POST /v1/documents/{id}/void` |
 | `documents->xml(string $id)` / `cdr($id)` / `pdf($id, ['format' => 'ticket'])` | `GET /v1/documents/{id}/xml\|cdr\|pdf` |
 | `despatches->create()` / `retrieve()` / `all()` / `xml()` / `cdr()` / `pdf()` | `/v1/despatches…` |
+| `retentions->create()` / `retrieve()` / `all()` / `void()` / `xml()` / `cdr()` / `pdf()` | `/v1/retentions…` |
+| `perceptions->create()` / `retrieve()` / `all()` / `void()` / `xml()` / `cdr()` / `pdf()` | `/v1/perceptions…` |
 | `series->all(string $issuerRuc)` | `GET /v1/series` |
 | `series->setLastNumber(['issuerRuc' => …, 'series' => …, 'lastNumber' => …])` | `POST /v1/series` |
 | `webhookEndpoints->create(['url' => …, 'events' => […]])` | `POST /v1/webhook-endpoints` |
@@ -251,7 +284,7 @@ Envíe siempre una `idempotency_key` que identifique **la venta** en su sistema 
 
 - Si no envía `idempotency_key`, el SDK genera un UUID v4 y lo reutiliza en sus propios reintentos automáticos. Eso protege los reintentos del SDK, pero no los de su sistema.
 - El SDK serializa el cuerpo una sola vez y reenvía exactamente los mismos bytes en cada reintento: la API compara el JSON campo por campo y en el mismo orden.
-- Use una llave distinta para cada comprobante de la misma venta (`pedido-1042` para la factura, `anulacion-pedido-1042` para su nota de crédito). Las llaves se comparten entre `/v1/documents` y `/v1/despatches`.
+- Use una llave distinta para cada comprobante de la misma venta (`pedido-1042` para la factura, `anulacion-pedido-1042` para su nota de crédito). Las llaves se comparten entre `/v1/documents`, `/v1/despatches`, `/v1/retentions` y `/v1/perceptions`.
 
 Ver [Idempotencia](https://docs.tikkedo.com/conceptos/idempotencia/).
 
@@ -260,7 +293,7 @@ Ver [Idempotencia](https://docs.tikkedo.com/conceptos/idempotencia/).
 El SDK reintenta hasta `max_retries` veces (2 por defecto), con espera exponencial y *jitter* (0,5 s, 1 s, 2 s, … hasta 8 s):
 
 - `429 RATE_LIMITED`, siempre, esperando lo que indica `Retry-After`.
-- Errores de red y `5xx`, solo en peticiones seguras de repetir: `GET`, `DELETE` y la creación de comprobantes y guías (que siempre llevan `Idempotency-Key`).
+- Errores de red y `5xx`, solo en peticiones seguras de repetir: `GET`, `DELETE` y la creación de comprobantes, guías, retenciones y percepciones (que siempre llevan `Idempotency-Key`).
 
 No se reintentan `void()`, `series->setLastNumber()` ni `webhookEndpoints->create()` ante errores de red o `5xx`, porque podrían aplicarse dos veces; ni ningún `4xx` distinto de `429`.
 
