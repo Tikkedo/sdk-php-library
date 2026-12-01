@@ -6,6 +6,7 @@ Todos los cambios relevantes de este paquete se documentan aquí. El formato sig
 
 ### Agregado
 
+- Operaciones gratuitas (`items[].taxCode` 11 a 16, 21 y 31 a 37, solo facturas y sus notas) y `detraction` en facturas; `totals.free`, `totals.freeIgv` y `detraction` en la respuesta.
 - `TikkedoClient` con transporte cURL por defecto y adaptador opcional PSR-18 (`Psr18Transport`).
 - Recursos `documents` (crear, obtener, listar, anular, XML, CDR, PDF), `despatches` (crear, obtener, listar, XML, CDR, PDF), `series`, `webhookEndpoints` y `status`.
 - Recursos `retentions` (comprobantes de retención) y `perceptions` (de percepción): crear, obtener, listar, revertir (`void()`), XML, CDR y PDF (A4 o ticket).

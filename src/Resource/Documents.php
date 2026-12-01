@@ -9,6 +9,8 @@ namespace Tikkedo\Resource;
  *
  * Además de los datos del comprobante, `create()` acepta:
  * - `items[].discount`, `discount` (toda la venta) y `consumptionCharge`: `['amount' => …]` o `['percent' => …]`.
+ * - `items[].taxCode` 11 a 16, 21 o 31 a 37: operación gratuita, solo en facturas y sus notas.
+ * - `detraction`: `['code' => '037', 'percent' => 12]`, solo en facturas.
  * - `reference.lines`: `'all'` o una lista de `['line' => 1, 'quantity' => 1]`. La nota de crédito toma las líneas del
  *   comprobante (las numera `retrieve()` en `items`) y no lleva `items`.
  * - `simulate`: `'rejected'`, `'outage'` u `'observed'`, solo en sandbox.
