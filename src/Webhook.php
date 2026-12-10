@@ -9,7 +9,7 @@ use Tikkedo\Exception\SignatureVerificationException;
 /**
  * Verificación de la firma de los webhooks (cabecera `X-Tikkedo-Signature: t=<unix>,v1=<hex>`).
  *
- * @see https://docs.tikkedo.com/webhooks/verificar-firma/
+ * @see https://docs.tikkedo.com/webhooks/verify-signature/
  */
 final class Webhook
 {

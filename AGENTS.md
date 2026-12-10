@@ -22,7 +22,7 @@ SDK oficial de PHP para la API de Tikkedo (facturación electrónica SUNAT). Paq
 - `src/Resource/`: un archivo por recurso de la API.
 - `src/Transport/`: `CurlTransport` (por defecto), `Psr18Transport` y la interfaz `TransportInterface`.
 - `src/Exception/`: jerarquía de excepciones; el mapeo de estado HTTP a excepción está en `TikkedoException::fromResponse()`.
-- `src/Webhook.php`: verificación de firma, idéntica a https://docs.tikkedo.com/webhooks/verificar-firma/.
+- `src/Webhook.php`: verificación de firma, idéntica a https://docs.tikkedo.com/webhooks/verify-signature/.
 - `examples/smoke.php`: prueba de solo lectura contra una API real.
 
 ## Verificación

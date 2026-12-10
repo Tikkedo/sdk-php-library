@@ -103,7 +103,7 @@ $factura = $tikkedo->documents->create([
 // $factura['totals']: discount 46, charge 30.4, total 380.57
 ```
 
-Cada ajuste lleva `amount` o `percent`. El `amount` de un descuento va con IGV si los precios son `unitPrice` y sin IGV si son `unitValue`; el recargo nunca lleva IGV. Ver [Descuentos y recargo](https://docs.tikkedo.com/emitir/descuentos-y-recargo/).
+Cada ajuste lleva `amount` o `percent`. El `amount` de un descuento va con IGV si los precios son `unitPrice` y sin IGV si son `unitValue`; el recargo nunca lleva IGV. Ver [Descuentos y recargo](https://docs.tikkedo.com/issue/discounts-and-charges/).
 
 ## Nota de crédito
 
@@ -187,7 +187,7 @@ $percepcion = $tikkedo->perceptions->create([
 $tikkedo->retentions->void($retencion['id'], ['reason' => 'Error en el proveedor']);
 ```
 
-Ver [Comprobante de retención](https://docs.tikkedo.com/emitir/comprobante-de-retencion/) y [Comprobante de percepción](https://docs.tikkedo.com/emitir/comprobante-de-percepcion/).
+Ver [Comprobante de retención](https://docs.tikkedo.com/issue/retention/) y [Comprobante de percepción](https://docs.tikkedo.com/issue/perception/).
 
 ## Referencia de métodos
 
@@ -312,7 +312,7 @@ try {
 
 Cada excepción expone `getStatus()`, `getErrorCode()` (código estable, úselo en su código), `getMessage()` (texto para personas; puede cambiar), `getDetails()`, `getRequestId()`, `getHeaders()` y `getBody()`.
 
-Que SUNAT rechace un comprobante **no** es una excepción: `create()` responde normalmente con `status: "rejected"` y el código de SUNAT en `sunat.code`. Ver [Errores](https://docs.tikkedo.com/referencia/errores/).
+Que SUNAT rechace un comprobante **no** es una excepción: `create()` responde normalmente con `status: "rejected"` y el código de SUNAT en `sunat.code`. Ver [Errores](https://docs.tikkedo.com/reference/errors/).
 
 ## Idempotencia
 
@@ -322,7 +322,7 @@ Envíe siempre una `idempotency_key` que identifique **la venta** en su sistema 
 - El SDK serializa el cuerpo una sola vez y reenvía exactamente los mismos bytes en cada reintento: la API compara el JSON campo por campo y en el mismo orden.
 - Use una llave distinta para cada comprobante de la misma venta (`pedido-1042` para la factura, `anulacion-pedido-1042` para su nota de crédito). Las llaves se comparten entre `/v1/documents`, `/v1/despatches`, `/v1/retentions` y `/v1/perceptions`.
 
-Ver [Idempotencia](https://docs.tikkedo.com/conceptos/idempotencia/).
+Ver [Idempotencia](https://docs.tikkedo.com/concepts/idempotency/).
 
 ## Reintentos
 
@@ -359,7 +359,7 @@ try {
 http_response_code(200);
 ```
 
-Si solo necesita saber si la firma es válida, use `Webhook::verifySignature($payload, $firma, $secreto)`, que devuelve `bool`. Ver [Verificar la firma](https://docs.tikkedo.com/webhooks/verificar-firma/).
+Si solo necesita saber si la firma es válida, use `Webhook::verifySignature($payload, $firma, $secreto)`, que devuelve `bool`. Ver [Verificar la firma](https://docs.tikkedo.com/webhooks/verify-signature/).
 
 ## Laravel
 
