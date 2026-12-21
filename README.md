@@ -63,7 +63,7 @@ También puede pasar solo la llave: `new \Tikkedo\TikkedoClient('tk_test_…')`.
 El ambiente lo define la llave:
 
 - `tk_test_…`: sandbox. Los comprobantes van a la beta de SUNAT y no tienen validez tributaria.
-- `tk_live_…`: producción. Hoy la emisión con estas llaves responde `403 PRODUCTION_NOT_ENABLED` (`PermissionException`).
+- `tk_live_…`: producción. Mientras tu cuenta no active producción, la emisión con estas llaves responde `403 PRODUCTION_NOT_ENABLED` (`PermissionException`): activa producción en el [panel](https://app.tikkedo.com) con el certificado digital y la Clave SOL del RUC.
 
 Cada ambiente tiene sus propios comprobantes, series, endpoints de webhook y llaves de idempotencia. Ver [Sandbox](https://docs.tikkedo.com/sandbox/).
 
